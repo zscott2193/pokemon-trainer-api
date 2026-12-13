@@ -3,7 +3,7 @@
 # This file is the foundation of your semester-long project.
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import sqlite3
 
 # The name of the database file. SQLite creates it in your project folder
@@ -58,18 +58,18 @@ app = FastAPI(
 # FastAPI checks every incoming request against this model automatically.
 # There is no id field, because your API assigns the id for you.
 class Trainer(BaseModel):
-    name: str
-    hometown: str
-    badges: int
-    favorite_pokemon: str
+    name: str = Field(min_length=1, description="The trainer's name")
+    hometown: str = Field(min_length=1, description="Where the trainer is from")
+    badges: int = Field(ge=0, description="Number of gym badges earned (cannot be negative)")
+    favorite_pokemon: str = Field(min_length=1, description="The trainer's favorite Pokémon")
 
 # The Pokemon model describes the information needed to add a Pokémon to a team.
 # nickname is optional. If it is left out, it is stored as None.
 class Pokemon(BaseModel):
-    pokemon_name: str
-    pokemon_type: str
-    level: int
-    nickname: str | None = None
+    pokemon_name: str = Field(min_length=1, description="The Pokémon's name")
+    pokemon_type: str = Field(min_length=1, description="The Pokémon's type, such as Electric")
+    level: int = Field(ge=1, le=100, description="The Pokémon's level, from 1 to 100")
+    nickname: str | None = Field(default=None, description="An optional nickname")
 
 
 # Endpoint 1: the home page of your API.
